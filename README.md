@@ -114,6 +114,23 @@ docker compose up --build
 
 Note: Docker uses SQLite by default in docker-compose.yml.
 
+### Docker Pull (Prebuilt Images)
+If you want to pull the published images instead of building locally:
+```
+docker pull raheelizaz/demandcast-api:latest
+docker pull raheelizaz/demandcast-frontend:latest
+```
+
+Then run them:
+```
+docker run -d --name demandcast-api -p 8000:8000 raheelizaz/demandcast-api:latest
+docker run -d --name demandcast-frontend -p 5173:5173 -e VITE_API_URL=http://localhost:8000/api raheelizaz/demandcast-frontend:latest
+```
+
+Open:
+- Frontend: http://localhost:5173
+- Backend docs: http://localhost:8000/docs
+
 ## Deploy: Railway (Backend) + Netlify (Frontend)
 ### Railway (Backend)
 1) Push repo to GitHub
