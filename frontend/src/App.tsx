@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import {
   Chart as ChartJS,
   CategoryScale,
+  ChartOptions,
   Filler,
   Legend,
   LinearScale,
@@ -28,9 +29,9 @@ type SimulationPoint = {
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'overview' | 'upload' | 'forecast' | 'inventory' | 'simulation'>(
-    'overview',
-  )
+  const [activeTab, setActiveTab] = useState<
+    'auth' | 'overview' | 'upload' | 'forecast' | 'inventory' | 'simulation'
+  >('auth')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [token, setToken] = useState<string | null>(localStorage.getItem('token'))
@@ -136,7 +137,7 @@ export default function App() {
     }
   }, [simulation])
 
-  const chartOptions = useMemo(
+  const chartOptions = useMemo<ChartOptions<'line'>>(
     () => ({
       responsive: true,
       maintainAspectRatio: false,
@@ -278,6 +279,12 @@ export default function App() {
 
         <nav className="nav">
           <button
+            className={`nav-item ${activeTab === 'auth' ? 'active' : ''}`}
+            onClick={() => setActiveTab('auth')}
+          >
+            Auth
+          </button>
+          <button
             className={`nav-item ${activeTab === 'overview' ? 'active' : ''}`}
             onClick={() => setActiveTab('overview')}
           >
@@ -308,32 +315,6 @@ export default function App() {
             Simulation
           </button>
         </nav>
-
-        <div className="card compact">
-          <h2>Access</h2>
-          <div className="field">
-            <label>Email</label>
-            <input value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@store.com" />
-          </div>
-          <div className="field">
-            <label>Password</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              placeholder="••••••••"
-            />
-          </div>
-          <div className="split">
-            <button className="secondary" onClick={handleRegister} disabled={authLoading}>
-              Register
-            </button>
-            <button onClick={handleLogin} disabled={authLoading}>
-              Login
-            </button>
-          </div>
-          <div className="footer-note">Token stored locally once you login.</div>
-        </div>
       </aside>
 
       <main className="main">
@@ -362,6 +343,54 @@ export default function App() {
         {(status || error) && <div className={error ? 'status error' : 'status'}>{error || status}</div>}
 
         <section className="content">
+          {activeTab === 'auth' && (
+            <div className="layout">
+              <div className="card">
+                <h2>Account Access</h2>
+                {(status || error) && <div className={error ? 'status error' : 'status'}>{error || status}</div>}
+                <div className="field">
+                  <label>Email</label>
+                  <input
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    placeholder="you@store.com"
+                    autoComplete="email"
+                  />
+                </div>
+                <div className="field">
+                  <label>Password</label>
+                  <input
+                    type="password"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    placeholder="••••••••"
+                    autoComplete="current-password"
+                  />
+                </div>
+                <div className="split">
+                  <button className="secondary" onClick={handleRegister} disabled={authLoading}>
+                    Register
+                  </button>
+                  <button onClick={handleLogin} disabled={authLoading}>
+                    Login
+                  </button>
+                </div>
+                <div className="footer-note">Token stored locally once you login.</div>
+              </div>
+
+              <div className="card">
+                <h2>Before you begin</h2>
+                <div className="footer-note">
+                  Use the Upload tab to provide sales history, then Train & Forecast to generate predictions.
+                </div>
+                <div className="footer-note">
+                  Forecasting, inventory, and simulation actions require a login token.
+                </div>
+                {hasToken && <div className="status">Token detected. You are signed in.</div>}
+              </div>
+            </div>
+          )}
+
           {activeTab === 'overview' && (
             <div className="layout">
               <div className="card chart-card">
